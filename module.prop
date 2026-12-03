@@ -1,6 +1,6 @@
 id=resetblprops_sukisu
 name=ResetBLProps (SukiSU)
-version=v1.2.2-sukisu
-versionCode=5
+version=v1.2.3-sukisu
+versionCode=6
 author=LSPosed Developers / Astoritin / imaegoo (SukiSU repack)
-description=Reset bootloader properties on KernelSU/SukiSU via module service.sh.
+description=Reset bootloader properties on KernelSU/SukiSU via system.prop + module service.sh.

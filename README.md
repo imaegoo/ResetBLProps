@@ -13,7 +13,7 @@ This fork uses a normal module `service.sh` instead, which KernelSU/SukiSU execu
 
 ## Changes vs. original v1.1
 
-- Uses module `service.sh` instead of `/data/adb/service.d` + `customize.sh`.
+- Uses module `service.sh` + `system.prop` instead of `/data/adb/service.d` + `customize.sh`.
 - `resetprop` lookup: `command -v resetprop`, fallback to `/data/adb/ksu/bin/resetprop`.
 - Boot wait is a 120s polling loop instead of blocking forever on `sys.boot_completed`.
 - Silent by design: since v1.2.2 it does not write `/sdcard/resetbl_props.log`.
@@ -23,7 +23,9 @@ This fork uses a normal module `service.sh` instead, which KernelSU/SukiSU execu
 ## Install
 
 1. Remove/disable the original `ResetBLProps` module.
-2. Install `ResetBLProps-SukiSU.zip` in Magisk / KernelSU / SukiSU.
+2. Install the right zip:
+   - KernelSU / SukiSU: `ResetBLProps-SukiSU.zip` (no `META-INF`)
+   - Magisk: `ResetBLProps-Magisk.zip` (with `META-INF`)
 3. Reboot.
 4. Check `getprop ro.boot.verifiedbootstate` (expected `green`).
 
@@ -37,6 +39,9 @@ ro.secureboot.lockstate=locked
 
 > v1.2.2 removes the `/sdcard/resetbl_props.log` logging. The old log file is only removed by
 > `uninstall.sh`; no new log is created.
+>
+> v1.2.3 adds `system.prop` so props are applied in KernelSU's post-fs-data stage, and splits the
+> release into a SukiSU zip (no `META-INF`) and a Magisk zip (with `META-INF`).
 
 ## Notes
 
