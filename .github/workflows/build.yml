@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build module zip
+        run: |
+          chmod +x service.sh uninstall.sh META-INF/com/google/android/update-binary
+          zip -r ResetBLProps-SukiSU.zip module.prop service.sh uninstall.sh META-INF
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResetBLProps-SukiSU
+          path: ResetBLProps-SukiSU.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ResetBLProps-SukiSU.zip

@@ -1,1 +1,2 @@
-rm -f "/data/adb/service.d/reset_bl_props.sh"
+#!/system/bin/sh
+rm -f /sdcard/resetbl_props.log

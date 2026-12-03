@@ -1,44 +1,47 @@
-## ResetBLProps / 重置 Bootloader 属性值
-   
-Reset Bootloader Properties as factory default values. / 重置 Bootloader 属性值为出厂值。   
+# ResetBLProps (SukiSU / KernelSU fork)
 
-## NOTICE / 注意
-   
-**This module incorporates bootloader properties reset scripts extracted from [Shamiko](https://github.com/LSPosed/LSPosed.github.io).**   
-   
-**Special thanks to [LSPosed Developers](https://github.com/LSPosed) for their original work!**
-   
-**该模块包含了源自 [Shamiko](https://github.com/LSPosed/LSPosed.github.io) 的 Bootloader 属性值重置脚本。**   
-   
-**非常感谢 [LSPosed Developers](https://github.com/LSPosed) 的工作！**
-   
-   
-## Supported Root Solution / 支持的 Root 方案
-   
-[Magisk](https://github.com/topjohnwu/Magisk) | [KernelSU](https://github.com/tiann/KernelSU) | [APatch](https://github.com/bmax121/APatch)
-   
+Fork of [Astoritin/ResetBLProps](https://github.com/Astoritin/ResetBLProps), repacked so the
+bootloader property reset actually runs on **KernelSU / SukiSU** (and Magisk).
 
-## Why does this module exist? / 为什么存在这个模块？
-   
-- Shamiko has been merged into Zygisk Next and Shamiko won't be maintained anymore.
-- Its bootloader properties reset script won't be merged due to some reasons.
-- According to the instruction from Zygisk Next 1.3.0 changelog, I repacked the bootloader properties reset script (service.sh) from Shamiko and make this module.
-> ZN does not include Shamiko’s prop hiding or font module handling. If you need prop hiding, please extract service.sh from Shamiko and start it manually via service.d or similar methods.
-   
-- Shamiko 已经被合并至 Zygisk Next 且不再维护。
-- 由于某些原因，Shamiko 的 Bootloader 属性值重置脚本不会被合并。
-- 根据 Zygisk Next 1.3.0 更新日志的指示，我打包了 Shamiko 的 service.sh 并制作了该模块。
-> ZN 并未整合 Shamiko 的 prop 隐藏与字体模块处理功能。若需要 prop 隐藏，请自行提取 Shamiko 的 service.sh，并通过 service.d 等方式开机启动.
-   
+## Why this fork exists
 
-## Why does bootloader properties reset script not merge into Zygisk Next? / 为什么 Bootloader 属性值重置脚本并未被合并至 Zygisk Next?
-   
-- **For clearer module functionality**——Zygisk Next is a module providing Zygisk API instead of hiding Root. It is not Zygisk Next's responsibility to hide bootloader properties details.   
-- **为了使模块功能更清晰明确**——Zygisk Next 是用于提供 Zygisk API 的模块而不是隐藏 Root。隐藏 Bootloader 属性值细节不是 Zygisk Next 的工作。
-   
+The original v1.1 installs `reset_bl_props.sh` into `/data/adb/service.d/` from `customize.sh`.
+That is a Magisk-style installer flow; on KernelSU/SukiSU the directory/script may never be
+created, so the module shows as installed but does nothing.
 
-## Credits / 鸣谢
-- [Magisk](https://github.com/topjohnwu/Magisk) - the foundation which makes everything possible
-- [LSPosed](https://github.com/LSPosed/LSPosed) - the implementation of function extract and root solution check
-- [Shamiko](https://github.com/LSPosed/LSPosed.github.io) - the implementation of bootloader properties reset
-- [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext) - the implementation of function extract and root solution check
+This fork uses a normal module `service.sh` instead, which KernelSU/SukiSU executes natively.
+
+## Changes vs. original v1.1
+
+- Uses module `service.sh` instead of `/data/adb/service.d` + `customize.sh`.
+- `resetprop` lookup: `command -v resetprop`, fallback to `/data/adb/ksu/bin/resetprop`.
+- Boot wait is a 120s polling loop instead of blocking forever on `sys.boot_completed`.
+- Writes before/after values to `/sdcard/resetbl_props.log` for verification.
+- Keeps the original property list, including Realme-specific props and recovery boot mode handling.
+- Module id changed to `resetblprops_sukisu`; uninstall the old `reset_bl_props` module to avoid confusion.
+
+## Install
+
+1. Remove/disable the original `ResetBLProps` module.
+2. Install `ResetBLProps-SukiSU.zip` in Magisk / KernelSU / SukiSU.
+3. Reboot.
+4. Check `/sdcard/resetbl_props.log` and `getprop ro.boot.verifiedbootstate`.
+
+Expected:
+
+```text
+before.verifiedbootstate=orange
+after.verifiedbootstate=green
+```
+
+## Notes
+
+- This only spoofs system properties. It does not change the real bootloader state or
+  hardware-backed Key Attestation; if a checker reads TEE attestation, it can still report orange.
+- The module keeps working across reboots through `service.sh`.
+
+## Credits
+
+- [LSPosed Developers / Shamiko](https://github.com/LSPosed) — original bootloader property reset script
+- [Astoritin/ResetBLProps](https://github.com/Astoritin/ResetBLProps) — the original repack
+- [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext) — root solution detection ideas
