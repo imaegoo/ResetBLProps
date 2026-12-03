@@ -1,6 +1,4 @@
 #!/system/bin/sh
-MODDIR=${0%/*}
-LOG=/sdcard/resetbl_props.log
 
 # Wait for boot (max 120s) instead of blocking forever.
 i=0
@@ -14,20 +12,11 @@ RP="$(command -v resetprop 2>/dev/null)"
 [ -z "$RP" ] && RP="/data/adb/ksu/bin/resetprop"
 [ -x "$RP" ] || RP="resetprop"
 
-{
-  echo "date=$(date)"
-  echo "resetprop=$RP"
-  echo "before.verifiedbootstate=$(getprop ro.boot.verifiedbootstate)"
-  echo "before.flash_locked=$(getprop ro.boot.flash.locked)"
-  echo "before.vbmeta_device_state=$(getprop ro.boot.vbmeta.device_state)"
-  echo "before.secureboot_lockstate=$(getprop ro.secureboot.lockstate)"
-} > "$LOG" 2>&1
-
 check_reset_prop() {
   NAME="$1"
   EXPECTED="$2"
   VALUE="$($RP "$NAME" 2>/dev/null)"
-  [ -z "$VALUE" ] || [ "$VALUE" = "$EXPECTED" ] || $RP -n "$NAME" "$EXPECTED" >> "$LOG" 2>&1
+  [ -z "$VALUE" ] || [ "$VALUE" = "$EXPECTED" ] || $RP -n "$NAME" "$EXPECTED" >/dev/null 2>&1
 }
 
 contains_reset_prop() {
@@ -36,7 +25,7 @@ contains_reset_prop() {
   NEWVAL="$3"
   VALUE="$($RP "$NAME" 2>/dev/null)"
   case "$VALUE" in
-    *"$CONTAINS"*) $RP -n "$NAME" "$NEWVAL" >> "$LOG" 2>&1 ;;
+    *"$CONTAINS"*) $RP -n "$NAME" "$NEWVAL" >/dev/null 2>&1 ;;
   esac
 }
 
@@ -64,12 +53,3 @@ check_reset_prop "ro.boot.realme.lockstate" "1"
 contains_reset_prop "ro.bootmode" "recovery" "unknown"
 contains_reset_prop "ro.boot.bootmode" "recovery" "unknown"
 contains_reset_prop "vendor.boot.bootmode" "recovery" "unknown"
-
-{
-  echo "after.verifiedbootstate=$(getprop ro.boot.verifiedbootstate)"
-  echo "after.flash_locked=$(getprop ro.boot.flash.locked)"
-  echo "after.vbmeta_device_state=$(getprop ro.boot.vbmeta.device_state)"
-  echo "after.secureboot_lockstate=$(getprop ro.secureboot.lockstate)"
-} >> "$LOG" 2>&1
-
-chmod 0644 "$LOG" 2>/dev/null

@@ -16,7 +16,7 @@ This fork uses a normal module `service.sh` instead, which KernelSU/SukiSU execu
 - Uses module `service.sh` instead of `/data/adb/service.d` + `customize.sh`.
 - `resetprop` lookup: `command -v resetprop`, fallback to `/data/adb/ksu/bin/resetprop`.
 - Boot wait is a 120s polling loop instead of blocking forever on `sys.boot_completed`.
-- Writes before/after values to `/sdcard/resetbl_props.log` for verification.
+- Silent by design: since v1.2.2 it does not write `/sdcard/resetbl_props.log`.
 - Keeps the original property list, including Realme-specific props and recovery boot mode handling.
 - Module id changed to `resetblprops_sukisu`; uninstall the old `reset_bl_props` module to avoid confusion.
 
@@ -25,14 +25,18 @@ This fork uses a normal module `service.sh` instead, which KernelSU/SukiSU execu
 1. Remove/disable the original `ResetBLProps` module.
 2. Install `ResetBLProps-SukiSU.zip` in Magisk / KernelSU / SukiSU.
 3. Reboot.
-4. Check `/sdcard/resetbl_props.log` and `getprop ro.boot.verifiedbootstate`.
+4. Check `getprop ro.boot.verifiedbootstate` (expected `green`).
 
 Expected:
 
 ```text
-before.verifiedbootstate=orange
-after.verifiedbootstate=green
+ro.boot.verifiedbootstate=green
+ro.boot.vbmeta.device_state=locked
+ro.secureboot.lockstate=locked
 ```
+
+> v1.2.2 removes the `/sdcard/resetbl_props.log` logging. The old log file is only removed by
+> `uninstall.sh`; no new log is created.
 
 ## Notes
 
